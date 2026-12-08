@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ee4d2d">
+<title>ShopeeFood Argo Checker</title><link rel="manifest" href="./manifest.json">
+<style>
+:root{--orange:#ee4d2d;--ink:#202124;--muted:#687078;--line:#e7e8eb;--bg:#f6f7f9;--green:#16834a;--red:#c53b32;--amber:#a76500}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--orange);color:white;padding:22px 18px 26px}header .tag{font-size:11px;letter-spacing:.12em;font-weight:700;opacity:.9}header h1{margin:5px 0;font-size:24px}header p{margin:0;opacity:.92;font-size:13px}
+main{max-width:760px;margin:-12px auto 36px;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:13px 0;box-shadow:0 3px 12px #11100008}
+h2{font-size:17px;margin:0 0 13px}.sub{color:var(--muted);font-size:12px;margin-top:-7px;margin-bottom:13px}
+.tabs{display:flex;background:#f1f2f4;padding:4px;border-radius:11px;gap:4px}.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:8px;font-weight:700;color:#5c6269}.tabs button.active{background:white;color:var(--orange);box-shadow:0 1px 4px #0001}
+label{display:block;font-size:12px;color:#555e66;font-weight:650;margin:12px 0 5px}input{width:100%;border:1px solid #d9dce0;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}input:focus{outline:2px solid #ee4d2d33;border-color:var(--orange)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}
+button.primary{border:0;background:var(--orange);color:white;border-radius:11px;padding:12px 16px;font-weight:750;font-size:15px;width:100%;margin-top:15px;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.drop{border:1.5px dashed #c9cdd2;border-radius:12px;padding:18px;text-align:center;background:#fafafa}
+.drop input{border:0;padding:7px;margin-top:8px}.hint{font-size:12px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f7f8fa;border-radius:11px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:19px;display:block;margin-top:3px}
+.result{border-radius:12px;padding:14px;margin-top:14px;background:#f7f8fa}.result.good{background:#eaf6ef;color:#145d36}.result.warn{background:#fff5e5;color:#855100}.result.bad{background:#fff0ef;color:#9b2923}.result h3{margin:0 0 4px;font-size:19px}.result p{margin:3px 0;font-size:13px}
+.smallnote{font-size:11px;color:var(--muted);line-height:1.5}.history-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border:0}.right{text-align:right;white-space:nowrap}.hidden{display:none!important}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:480px){.metric strong{font-size:17px}}
+</style></head><body>
+<header><div class="tag">DRIVER TOOLKIT</div><h1>ShopeeFood Argo Checker</h1><p>Cek kelayakan order dari argo, jarak, dan estimasi waktu.</p></header>
+<main>
+<section class="card"><div class="row"><h2>Metode pengecekan</h2><span class="hint">Manual + OCR</span></div>
+<div class="tabs"><button id="tabManual" class="active" type="button">Input manual</button><button id="tabOcr" type="button">Baca screenshot</button></div>
+<div id="ocrPanel" class="hidden" style="margin-top:14px"><div class="drop"><b>Upload screenshot penawaran order</b><div class="hint">Pilih gambar dari galeri. Pastikan nominal dan jarak terlihat jelas.</div><input id="imageFile" type="file" accept="image/*"></div>
+<p id="ocrStatus" class="hint" aria-live="polite">OCR berjalan di browser melalui Tesseract.js; perlu internet saat pertama memuat pustaka.</p><button id="runOcr" class="secondary" type="button" disabled>Baca screenshot</button></div>
+<div id="manualPanel" style="margin-top:12px"><div class="grid">
+<div><label for="fare">Argo ditawarkan (Rp)</label><input id="fare" type="number" min="0" inputmode="numeric" placeholder="Contoh: 12000"></div>
+<div><label for="minutes">Estimasi total waktu (menit)</label><input id="minutes" type="number" min="1" inputmode="numeric" placeholder="Contoh: 25"></div>
+<div><label for="pickup">Jarak ke restoran (km)</label><input id="pickup" type="number" min="0" step=".1" inputmode="decimal" placeholder="Contoh: 2"></div>
+<div><label for="delivery">Jarak restoran ke customer (km)</label><input id="delivery" type="number" min="0" step=".1" inputmode="decimal" placeholder="Contoh: 5"></div>
+<div><label for="fuelPrice">Harga bensin/liter (Rp)</label><input id="fuelPrice" type="number" min="0" inputmode="numeric" value="10000"></div>
+<div><label for="efficiency">Konsumsi motor (km/liter)</label><input id="efficiency" type="number" min="1" step=".1" inputmode="decimal" value="45"></div>
+<div class="full"><label for="otherCost">Biaya lain per order (Rp) — parkir, dll.</label><input id="otherCost" type="number" min="0" inputmode="numeric" value="0"></div>
+</div></div><button id="calculate" class="primary" type="button">Cek kelayakan argo</button>
+<div class="smallnote" style="margin-top:10px">Hasil OCR hanya perkiraan. Periksa dan koreksi angka di kolom manual sebelum menghitung. Aplikasi ini bukan aplikasi resmi ShopeeFood.</div></section>
+<section id="resultCard" class="card hidden"><h2>Hasil analisis order</h2><div id="verdict" class="result"><h3>—</h3><p>—</p></div>
+<div class="metrics" style="margin-top:12px"><div class="metric"><small>Total jarak</small><strong id="mDistance">—</strong></div><div class="metric"><small>Argo per km</small><strong id="mPerKm">—</strong></div><div class="metric"><small>Estimasi biaya bensin</small><strong id="mFuel">—</strong></div><div class="metric"><small>Estimasi sisa setelah biaya</small><strong id="mNet">—</strong></div><div class="metric"><small>Estimasi pendapatan kotor/jam</small><strong id="mHourly">—</strong></div><div class="metric"><small>Estimasi bersih/jam</small><strong id="mNetHourly">—</strong></div></div>
+<p id="resultExplanation" class="smallnote" style="margin-top:12px"></p><button id="saveResult" class="secondary" type="button">Simpan ke riwayat</button></section>
+<section class="card"><h2>Pengaturan batas kelayakan</h2><p class="sub">Ambang awal contoh dan bisa disesuaikan.</p><div class="grid"><div><label for="minPerKm">Minimum argo/km (Rp)</label><input id="minPerKm" type="number" min="0" value="3000"></div><div><label for="minHourly">Minimum kotor/jam (Rp)</label><input id="minHourly" type="number" min="0" value="25000"></div></div>
+<p class="smallnote">Status OK jika argo/km dan pendapatan kotor/jam memenuhi kedua ambang. “Pertimbangkan” jika hanya salah satu terpenuhi. Ini bukan standar tarif resmi atau jaminan profit.</p></section>
+<section class="card"><div class="row"><h2>Riwayat pengecekan</h2><button id="clearHistory" class="secondary" type="button">Hapus</button></div><div id="history"><p class="hint">Belum ada order yang disimpan.</p></div></section>
+<footer class="smallnote" style="text-align:center;padding:8px 10px 24px">ShopeeFood Argo Checker • Data disimpan lokal di perangkat/browser ini.</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Math.round(n).toLocaleString('id-ID');let latest=null,selectedImage=null;
+function setTab(t){$('tabManual').classList.toggle('active',t==='manual');$('tabOcr').classList.toggle('active',t==='ocr');$('manualPanel').classList.toggle('hidden',t!=='manual');$('ocrPanel').classList.toggle('hidden',t!=='ocr')}
+$('tabManual').onclick=()=>setTab('manual');$('tabOcr').onclick=()=>setTab('ocr');
+$('imageFile').onchange=e=>{selectedImage=e.target.files[0]||null;$('runOcr').disabled=!selectedImage;$('ocrStatus').textContent=selectedImage?'Gambar siap diproses. Tekan “Baca screenshot”.':'Pilih gambar terlebih dahulu.'};
+$('runOcr').onclick=async()=>{if(!selectedImage)return;if(!window.Tesseract){$('ocrStatus').textContent='Pustaka OCR belum termuat. Periksa koneksi internet lalu muat ulang halaman.';return}
+$('runOcr').disabled=true;$('ocrStatus').textContent='Sedang membaca gambar…';try{const result=await Tesseract.recognize(selectedImage,'ind+eng',{logger:m=>{if(m.status==='recognizing text')$('ocrStatus').textContent='Membaca screenshot: '+Math.round((m.progress||0)*100)+'%'}});const raw=result.data.text;
+const money=[...raw.matchAll(/(?:Rp\s*)?([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,6})/gi)].map(m=>Number(m[1].replace(/[.,]/g,''))).filter(n=>n>=1000&&n<=500000);
+if(money.length)$('fare').value=money.sort((a,b)=>b-a)[0];const kms=[...raw.matchAll(/([0-9]+(?:[.,][0-9]+)?)\s*km/gi)].map(m=>Number(m[1].replace(',','.'))).filter(n=>n>0&&n<100);
+if(kms.length){$('delivery').value=kms[kms.length-1];if(kms.length>1)$('pickup').value=kms[0]}$('ocrStatus').textContent='OCR selesai. Verifikasi angka. Teks terbaca: '+raw.slice(0,260).replace(/\s+/g,' ');setTab('manual')
+}catch(e){$('ocrStatus').textContent='OCR gagal: '+e.message}finally{$('runOcr').disabled=false}};
+function v(id){return Number($(id).value)}
+function calculate(){const fare=v('fare'),minutes=v('minutes'),pickup=v('pickup'),delivery=v('delivery'),fuelPrice=v('fuelPrice'),eff=v('efficiency'),other=v('otherCost');
+if(!(fare>0&&minutes>0&&pickup>=0&&delivery>=0&&pickup+delivery>0&&eff>0)){alert('Lengkapi argo, waktu, jarak, dan konsumsi motor dengan angka valid.');return}
+const distance=pickup+delivery,fuel=distance/eff*fuelPrice,net=fare-fuel-other,perKm=fare/distance,hourly=fare/minutes*60,netHourly=net/minutes*60,passKm=perKm>=v('minPerKm'),passHour=hourly>=v('minHourly'),status=passKm&&passHour?'OK':(!passKm&&!passHour?'TIDAK LAYAK':'PERTIMBANGKAN');
+$('verdict').className='result '+(status==='OK'?'good':status==='TIDAK LAYAK'?'bad':'warn');$('verdict').innerHTML='<h3>'+status+'</h3><p>'+(passKm?'Argo/km memenuhi batas.':'Argo/km di bawah batas.')+' '+(passHour?'Pendapatan kotor/jam memenuhi batas.':'Pendapatan kotor/jam di bawah batas.')+'</p>';
+$('mDistance').textContent=distance.toFixed(1)+' km';$('mPerKm').textContent=rupiah(perKm);$('mFuel').textContent=rupiah(fuel);$('mNet').textContent=rupiah(net);$('mHourly').textContent=rupiah(hourly);$('mNetHourly').textContent=rupiah(netHourly);
+$('resultExplanation').textContent='Seluruh jarak (jemput + antar) dihitung. Sisa hanya mengurangi estimasi bensin dan biaya lain yang dimasukkan; belum termasuk servis, ban, depresiasi, pajak, serta waktu tunggu yang tidak tercatat.';$('resultCard').classList.remove('hidden');
+latest={date:new Date().toLocaleString('id-ID'),fare,minutes,distance,perKm,fuel,net,hourly,netHourly,status};$('resultCard').scrollIntoView({behavior:'smooth',block:'start'})}
+$('calculate').onclick=calculate;
+function history(){try{return JSON.parse(localStorage.getItem('argoHistory')||'[]')}catch(e){return[]}}
+function renderHistory(){const h=history();$('history').innerHTML='';if(!h.length){$('history').innerHTML='<p class="hint">Belum ada order yang disimpan.</p>';return}h.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='history-item';const l=document.createElement('div'),r=document.createElement('div');l.innerHTML='<b>'+x.status+' · '+rupiah(x.fare)+'</b><span class="hint">'+x.date+' · '+x.distance.toFixed(1)+' km · '+rupiah(x.perKm)+'/km</span>';r.className='right';r.innerHTML='<b>'+rupiah(x.net)+'</b><span class="hint">sisa estimasi</span>';d.append(l,r);$('history').append(d)})}
+$('saveResult').onclick=()=>{if(!latest)return;const h=history();h.push(latest);localStorage.setItem('argoHistory',JSON.stringify(h.slice(-100)));renderHistory();$('saveResult').textContent='Tersimpan ✓'};
+$('clearHistory').onclick=()=>{if(confirm('Hapus seluruh riwayat di perangkat ini?')){localStorage.removeItem('argoHistory');renderHistory()}};renderHistory();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
